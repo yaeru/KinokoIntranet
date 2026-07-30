@@ -2,6 +2,65 @@
 
 defined('ABSPATH') || exit;
 
+/**
+ * Carga centralizada de Scripts y Estilos para el plugin Kinoko
+ */
+function kinoko_registrar_y_encolar_assets() {
+	$plugin_url = plugin_dir_url(dirname(dirname(__FILE__)));
+	$theme_version = '1.0.0';
+
+	// =========================================================================
+	// 1. REGISTRO DE ESTILOS Y SCRIPTS (Sin encolar aún)
+	// =========================================================================
+
+	// Estilo Principal Unificado
+	wp_register_style('kinoko-core-css', $plugin_url . 'assets/css/kinoko.css', [], $theme_version);
+
+	// DataTables
+	wp_register_style('kinoko-datatables-css', $plugin_url . 'assets/css/datatables.min.css', [], '1.13.7');
+	wp_register_script('kinoko-datatables-js', $plugin_url . 'assets/js/datatables.min.js', ['jquery'], '1.13.7', true);
+
+	// Scripts de Vistas
+	wp_register_script('kinoko-tabla-reportes-js', $plugin_url . 'assets/js/tabla-reportes.js', ['jquery', 'kinoko-datatables-js'], $theme_version, true);
+	wp_register_script('kinoko-form-reporte-js', $plugin_url . 'assets/js/form-reporte.js', ['jquery'], $theme_version, true);
+
+	// Localizar variables AJAX para el Formulario
+	wp_localize_script('kinoko-form-reporte-js', 'kinoko_form_obj', [
+		'ajax_url' => admin_url('admin-ajax.php'),
+		'nonce'    => wp_create_nonce('kinoko_guardar_reporte_nonce'),
+	]);
+
+
+	// =========================================================================
+	// 2. ENCOLA CONDICIONAL
+	// =========================================================================
+	global $post;
+
+	// A) Vista Single: CPT 'kinoko_reportes'
+	if (is_singular('kinoko_reportes')) {
+		wp_enqueue_style('kinoko-core-css');
+	}
+
+	// B) Vistas con Shortcodes
+	if (is_a($post, 'WP_Post')) {
+
+		// Tabla de Reportes
+		if (has_shortcode($post->post_content, 'kinoko_tabla_reportes')) {
+			wp_enqueue_style('kinoko-datatables-css');
+			wp_enqueue_style('kinoko-core-css');
+			wp_enqueue_script('kinoko-datatables-js');
+			wp_enqueue_script('kinoko-tabla-reportes-js');
+		}
+
+		// Formulario de Reportes
+		if (has_shortcode($post->post_content, 'kinoko_formulario_reporte')) {
+			wp_enqueue_style('kinoko-core-css');
+			wp_enqueue_script('kinoko-form-reporte-js');
+		}
+	}
+}
+add_action('wp_enqueue_scripts', 'kinoko_registrar_y_encolar_assets');
+
 function kinoko_enqueue_admin_assets() {
 	$screen = get_current_screen();
 
