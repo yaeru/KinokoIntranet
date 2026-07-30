@@ -202,3 +202,8 @@ body.post-type-kinoko_operadoras {
 .post-type-kinoko_operadoras .wp-list-table tr:hover {
 	background-color: #f1f5f9 !important;
 }
+
+/* BTN CUSTOM YAEL */
+.wp-core-ui .button .dashicons, .wp-core-ui .button-primary .dashicons, .wp-core-ui .button-secondary .dashicons {
+    line-height: initial;
+}

@@ -25,20 +25,20 @@ function kinoko_register_cpt_equipos() {
 			'all_items'          => 'Todos los equipos',
 		],
 
-		'public'              => true,
-		'show_ui'             => true,
-		'show_in_menu'        => 'edit.php?post_type=kinoko_reportes', /* Anidar submenú dentro de Reportes */
-		'menu_icon'           => 'dashicons-hammer',
-		'supports'            => [ 'title' ],
-		'has_archive'         => false,
-		'show_in_rest'        => true,
-		'capability_type'     => 'post',
-		'map_meta_cap'        => true,
-		'rewrite'             => [ 'slug' => 'equipos' ],
+		'public'          => true,
+		'show_ui'         => true,
+		'show_in_menu'    => 'edit.php?post_type=kinoko_reportes',
+		'menu_icon'       => 'dashicons-hammer',
+		'supports'        => [ 'title' ],
+		'has_archive'     => false,
+		'show_in_rest'    => true,
+		'capability_type' => 'post',
+		'map_meta_cap'    => true,
+		'rewrite'         => [ 'slug' => 'equipos' ],
 
 	]);
 }
-add_action('init', 'kinoko_register_cpt_equipos', 11);
+add_action('init', 'kinoko_register_cpt_equipos');
 
 
 /**
@@ -60,13 +60,10 @@ add_action('add_meta_boxes', 'kinoko_equipos_add_meta_box');
  * Render HTML del Meta Box
  */
 function kinoko_equipos_meta_box_html($post) {
-	// Verificación de seguridad Nonce
 	wp_nonce_field('kinoko_save_equipo_operadora', 'kinoko_equipo_operadora_nonce');
 
-	// Valor guardado actualmente
 	$operadora_actual_id = get_post_meta($post->ID, '_kinoko_operadora_id', true);
 
-	// Obtener todas las operadoras publicadas
 	$operadoras = get_posts([
 		'post_type'      => 'kinoko_operadoras',
 		'posts_per_page' => -1,
@@ -89,27 +86,34 @@ function kinoko_equipos_meta_box_html($post) {
 }
 
 /**
- * 3. Guardar la relación en BD al publicar/guardar el Equipo
+ * 3. Guardar la relación en BD de forma segura
  */
 function kinoko_equipos_save_meta_box_data($post_id) {
-	// Comprobar Nonce
-	if (!isset($_POST['kinoko_equipo_operadora_nonce']) || !wp_verify_nonce($_POST['kinoko_equipo_operadora_nonce'], 'kinoko_save_equipo_operadora')) {
+	// 1. Verificación segura de Nonce (desescapado y sanitizado)
+	if (
+		!isset($_POST['kinoko_equipo_operadora_nonce']) ||
+		!wp_verify_nonce(
+			sanitize_text_field(wp_unslash($_POST['kinoko_equipo_operadora_nonce'])),
+			'kinoko_save_equipo_operadora'
+		)
+	) {
 		return;
 	}
 
-	// Evitar guardado automático
+	// 2. Prevenir Guardado Automático
 	if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) {
 		return;
 	}
 
-	// Comprobar permisos del usuario
+	// 3. Comprobar permisos del usuario
 	if (!current_user_can('edit_post', $post_id)) {
 		return;
 	}
 
-	// Sanitizar y guardar o eliminar meta
+	// 4. Sanitizar y Guardar / Eliminar
 	if (isset($_POST['kinoko_operadora_id']) && !empty($_POST['kinoko_operadora_id'])) {
-		update_post_meta($post_id, '_kinoko_operadora_id', sanitize_text_field($_POST['kinoko_operadora_id']));
+		$operadora_id = sanitize_text_field(wp_unslash($_POST['kinoko_operadora_id']));
+		update_post_meta($post_id, '_kinoko_operadora_id', $operadora_id);
 	} else {
 		delete_post_meta($post_id, '_kinoko_operadora_id');
 	}

@@ -1,0 +1,56 @@
+<?php
+
+defined('ABSPATH') || exit;
+
+/**
+ * Agregar selector de Ubicaciones en la edición de Perfil de Usuario
+ */
+function kinoko_user_ubicaciones_profile_fields($user) {
+    $ubicaciones = get_posts([
+        'post_type'      => 'kinoko_ubicaciones',
+        'posts_per_page' => -1,
+        'post_status'    => 'publish',
+    ]);
+
+    // Obtenemos un array con las IDs de las ubicaciones asignadas a este usuario
+    $assigned_ubicaciones = get_user_meta($user->ID, '_kinoko_user_ubicaciones', true);
+    if (!is_array($assigned_ubicaciones)) {
+        $assigned_ubicaciones = [];
+    }
+    ?>
+    <h3>Ubicaciones Asignadas (Kinoko)</h3>
+    <table class="form-table">
+        <tr>
+            <th><label>Ubicaciones</label></th>
+            <td>
+                <?php foreach ($ubicaciones as $ubicacion) : ?>
+                    <label style="display:block; margin-bottom:4px;">
+                        <input type="checkbox" name="kinoko_user_ubicaciones[]" value="<?php echo esc_attr($ubicacion->ID); ?>" <?php checked(in_array($ubicacion->ID, $assigned_ubicaciones)); ?>>
+                        <?php echo esc_html($ubicacion->post_title); ?>
+                    </label>
+                <?php endforeach; ?>
+            </td>
+        </tr>
+    </table>
+    <?php
+}
+add_action('show_user_profile', 'kinoko_user_ubicaciones_profile_fields');
+add_action('edit_user_profile', 'kinoko_user_ubicaciones_profile_fields');
+
+/**
+ * Guardar las Ubicaciones del Usuario
+ */
+function kinoko_save_user_ubicaciones_profile_fields($user_id) {
+    if (!current_user_can('edit_user', $user_id)) {
+        return false;
+    }
+
+    if (isset($_POST['kinoko_user_ubicaciones']) && is_array($_POST['kinoko_user_ubicaciones'])) {
+        $ubicaciones_ids = array_map('intval', wp_unslash($_POST['kinoko_user_ubicaciones']));
+        update_user_meta($user_id, '_kinoko_user_ubicaciones', $ubicaciones_ids);
+    } else {
+        delete_user_meta($user_id, '_kinoko_user_ubicaciones');
+    }
+}
+add_action('personal_options_update', 'kinoko_save_user_ubicaciones_profile_fields');
+add_action('edit_user_profile_update', 'kinoko_save_user_ubicaciones_profile_fields');
