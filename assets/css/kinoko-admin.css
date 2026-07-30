@@ -1,0 +1,204 @@
+/* ==========================================================================
+   KINOKO INTRANET - MODERN ADMIN UI
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. VARIABLES & PALETA DE COLORES
+   -------------------------------------------------------------------------- */
+:root {
+	--knk-primary: #2563eb;        /* Azul moderno estilo Tailwind / Inter */
+	--knk-primary-hover: #1d4ed8;
+	--knk-bg-canvas: #f8fafc;      /* Fondo limpio para la zona de trabajo */
+	--knk-sidebar-bg: #0f172a;     /* Slate oscuro para el menú lateral */
+	--knk-sidebar-hover: #1e293b;
+	--knk-card-bg: #ffffff;
+	--knk-border: #e2e8f0;
+	--knk-text-main: #0f172a;
+	--knk-text-muted: #64748b;
+	--knk-radius: 8px;
+	--knk-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+}
+
+/* Aplicar fondo limpio a todo el cuerpo de la página */
+body.post-type-kinoko_reportes,
+body.post-type-kinoko_equipos,
+body.post-type-kinoko_operadoras {
+	background-color: var(--knk-bg-canvas) !important;
+	color: var(--knk-text-main) !important;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+}
+
+/* Ocultar avisos amarillos molestos de WP en nuestros CPTs */
+.post-type-kinoko_reportes .notice:not(.kinoko-notice),
+.post-type-kinoko_equipos .notice:not(.kinoko-notice),
+.post-type-kinoko_operadoras .notice:not(.kinoko-notice) {
+	display: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   2. ADMIN BAR SUPERIOR (Barra Negra de WP)
+   -------------------------------------------------------------------------- */
+.post-type-kinoko_reportes #wpadminbar,
+.post-type-kinoko_equipos #wpadminbar,
+.post-type-kinoko_operadoras #wpadminbar {
+	background: var(--knk-sidebar-bg) !important;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+#wpadminbar #wp-admin-bar-root-default > li:hover > .ab-item,
+#wpadminbar #wp-admin-bar-top-secondary > li:hover > .ab-item {
+	background: var(--knk-primary) !important;
+	color: #fff !important;
+}
+
+/* --------------------------------------------------------------------------
+   3. MENU LATERAL IZQUIERDO (#adminmenu)
+   -------------------------------------------------------------------------- */
+.post-type-kinoko_reportes #adminmenuback,
+.post-type-kinoko_reportes #adminmenuwrap,
+.post-type-kinoko_reportes #adminmenu,
+.post-type-kinoko_equipos #adminmenuback,
+.post-type-kinoko_equipos #adminmenuwrap,
+.post-type-kinoko_equipos #adminmenu,
+.post-type-kinoko_operadoras #adminmenuback,
+.post-type-kinoko_operadoras #adminmenuwrap,
+.post-type-kinoko_operadoras #adminmenu {
+	background-color: var(--knk-sidebar-bg) !important;
+}
+
+/* Ítems del menú */
+#adminmenu a {
+	color: #94a3b8 !important;
+	font-weight: 500;
+	transition: all 0.15s ease;
+}
+
+#adminmenu li.menu-top:hover > a,
+#adminmenu li.menu-top.wp-has-current-submenu > a {
+	background-color: var(--knk-sidebar-hover) !important;
+	color: #ffffff !important;
+}
+
+/* Ítem activo (Seleccionado) */
+#adminmenu li.current a.menu-top,
+#adminmenu li.wp-has-current-submenu a.wp-has-current-submenu {
+	background-color: var(--knk-primary) !important;
+	color: #ffffff !important;
+}
+
+/* Iconos de Dashicons */
+#adminmenu .menu-icon-kinoko_reportes div.wp-menu-image:before,
+#adminmenu .menu-icon-kinoko_equipos div.wp-menu-image:before,
+#adminmenu .menu-icon-kinoko_operadoras div.wp-menu-image:before {
+	color: #cbd5e1 !important;
+}
+
+/* --------------------------------------------------------------------------
+   4. METABOXES & CARDS (Formularios e Insumos)
+   -------------------------------------------------------------------------- */
+.post-type-kinoko_reportes .postbox,
+.post-type-kinoko_equipos .postbox,
+.post-type-kinoko_operadoras .postbox {
+	border: 1px solid var(--knk-border) !important;
+	border-radius: var(--knk-radius) !important;
+	box-shadow: var(--knk-shadow) !important;
+	background: var(--knk-card-bg) !important;
+	margin-bottom: 24px !important;
+	overflow: hidden;
+}
+
+/* Cabecera del Metabox */
+.post-type-kinoko_reportes .postbox-header,
+.post-type-kinoko_equipos .postbox-header,
+.post-type-kinoko_operadoras .postbox-header {
+	border-bottom: 1px solid var(--knk-border) !important;
+	background: #f8fafc !important;
+	padding: 14px 20px !important;
+}
+
+.post-type-kinoko_reportes .postbox-header h2,
+.post-type-kinoko_equipos .postbox-header h2,
+.post-type-kinoko_operadoras .postbox-header h2 {
+	font-size: 14px !important;
+	font-weight: 600 !important;
+	color: var(--knk-text-main) !important;
+	letter-spacing: -0.01em;
+}
+
+/* --------------------------------------------------------------------------
+   5. CONTROLES DE FORMULARIO (Inputs, Selects, Buttons)
+   -------------------------------------------------------------------------- */
+.post-type-kinoko_reportes select,
+.post-type-kinoko_reportes input[type="text"],
+.post-type-kinoko_equipos select,
+.post-type-kinoko_equipos input[type="text"],
+.post-type-kinoko_operadoras select,
+.post-type-kinoko_operadoras input[type="text"] {
+	border: 1px solid var(--knk-border) !important;
+	border-radius: 6px !important;
+	padding: 8px 12px !important;
+	height: auto !important;
+	background-color: #ffffff !important;
+	color: var(--knk-text-main) !important;
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05) !important;
+	transition: all 0.15s ease-in-out !important;
+}
+
+.post-type-kinoko_reportes select:focus,
+.post-type-kinoko_reportes input[type="text"]:focus {
+	border-color: var(--knk-primary) !important;
+	box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15) !important;
+	outline: none !important;
+}
+
+/* Botones principales de Publicar / Guardar */
+.post-type-kinoko_reportes #publishing-action #publish,
+.post-type-kinoko_equipos #publishing-action #publish,
+.post-type-kinoko_operadoras #publishing-action #publish {
+	background: var(--knk-primary) !important;
+	border-color: var(--knk-primary) !important;
+	color: #ffffff !important;
+	border-radius: 6px !important;
+	padding: 6px 16px !important;
+	font-weight: 600 !important;
+	text-shadow: none !important;
+	box-shadow: 0 2px 4px rgba(37, 99, 235, 0.2) !important;
+	transition: background-color 0.15s ease !important;
+}
+
+.post-type-kinoko_reportes #publishing-action #publish:hover {
+	background: var(--knk-primary-hover) !important;
+	border-color: var(--knk-primary-hover) !important;
+}
+
+/* --------------------------------------------------------------------------
+   6. TABLAS DE LISTADOS (edit.php)
+   -------------------------------------------------------------------------- */
+.post-type-kinoko_reportes .wp-list-table,
+.post-type-kinoko_equipos .wp-list-table,
+.post-type-kinoko_operadoras .wp-list-table {
+	border-radius: var(--knk-radius) !important;
+	border: 1px solid var(--knk-border) !important;
+	box-shadow: var(--knk-shadow) !important;
+	background: #ffffff !important;
+	overflow: hidden;
+}
+
+.post-type-kinoko_reportes .wp-list-table th,
+.post-type-kinoko_equipos .wp-list-table th,
+.post-type-kinoko_operadoras .wp-list-table th {
+	background-color: #f8fafc !important;
+	color: var(--knk-text-muted) !important;
+	font-weight: 600 !important;
+	text-transform: uppercase;
+	font-size: 11px !important;
+	letter-spacing: 0.05em;
+	border-bottom: 1px solid var(--knk-border) !important;
+	padding: 12px 10px !important;
+}
+
+.post-type-kinoko_reportes .wp-list-table tr:hover,
+.post-type-kinoko_equipos .wp-list-table tr:hover,
+.post-type-kinoko_operadoras .wp-list-table tr:hover {
+	background-color: #f1f5f9 !important;
+}
