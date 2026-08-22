@@ -1,0 +1,29 @@
+name: Build Plugin Release ZIP
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Create Clean ZIP
+        run: |
+          mkdir -p build/kinoko
+          rsync -rc --exclude='build' --exclude='.git*' --exclude='.github' ./ build/kinoko/
+          cd build
+          zip -r ../kinoko.zip kinoko/
+
+      - name: Upload ZIP to Release Assets
+        uses: softprops/action-gh-release@v2
+        with:
+          files: kinoko.zip
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
