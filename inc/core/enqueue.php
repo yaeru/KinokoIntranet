@@ -79,12 +79,12 @@ function kinoko_enqueue_admin_assets() {
 
 		$plugin_main_file = dirname(dirname(dirname(__FILE__))) . '/kinoko.php'; 
 
-		wp_enqueue_style(
-			'kinoko-admin-style',
-			plugins_url('assets/css/kinoko-admin.css', $plugin_main_file),
-			[],
-			'1.0.0'
-		);
+		// wp_enqueue_style(
+		// 	'kinoko-admin-style',
+		// 	plugins_url('assets/css/kinoko-admin.css', $plugin_main_file),
+		// 	[],
+		// 	'1.0.0'
+		// );
 
 		wp_enqueue_script(
 			'kinoko-admin-script',
