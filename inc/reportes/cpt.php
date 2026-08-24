@@ -10,10 +10,10 @@ function kinoko_register_cpt_reportes() {
 	register_post_type('kinoko_reportes', [
 
 		'labels' => [
-			'name'               => 'Reportes de Equipo',
-			'singular_name'      => 'Reporte',
-			'menu_name'          => 'Reportes de Equipo',
-			'name_admin_bar'     => 'Reporte',
+			'name'               => 'Reportes de equipo',
+			'singular_name'      => 'Reporte de equipo',
+			'menu_name'          => 'Reportes de equipo',
+			'name_admin_bar'     => 'Reporte de equipo',
 			'add_new'            => 'Añadir nuevo',
 			'add_new_item'       => 'Añadir nuevo reporte',
 			'edit_item'          => 'Editar reporte',

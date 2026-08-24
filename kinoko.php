@@ -3,7 +3,7 @@
  * Plugin Name: Kinoko Intranet
  * Plugin URI: https://quierohacertuweb.com
  * Description: Gestión de viajes con detalles, origen/destino y cálculo de importes.
- * Version: 0.0.1
+ * Version: 0.0.2
  * Author: Yael Duckwen
  * Author URI: https://quierohacertuweb.com/
  * Text Domain: kinoko
@@ -28,9 +28,9 @@ require_once KINOKO_PATH . 'inc/core/users.php';
 register_activation_hook(__FILE__, 'kinoko_activate');
 
 // General
-require_once KINOKO_PATH . 'inc/reportes/init.php';
 require_once KINOKO_PATH . 'inc/ubicaciones/init.php';
-//require_once KINOKO_PATH . 'inc/solicitudes/init.php';
+require_once KINOKO_PATH . 'inc/reportes/init.php';
+require_once KINOKO_PATH . 'inc/solicitudes/init.php';
 
 // require_once KINOKO_PATH . 'admin/class-kinoko-admin.php';
 // require_once KINOKO_PATH . 'admin/class-kinoko-frontend.php';
