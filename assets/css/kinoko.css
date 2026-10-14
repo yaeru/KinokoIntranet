@@ -83,7 +83,7 @@
 
 .kinoko-filtros-grid {
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+	grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
 	gap: 12px;
 	margin-bottom: 1.5rem;
 	background: var(--kinoko-bg-alt);
@@ -228,4 +228,9 @@
 	display: flex;
 	align-items: center;
 	gap: 10px;
+}
+
+/* Buttons */
+.ast-single-post .entry-content .button {
+	text-decoration: none;
 }

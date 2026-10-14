@@ -7,14 +7,14 @@ defined('ABSPATH') || exit;
  */
 function kinoko_procesar_guardar_reporte_ajax() {
 	// 1. Verificar Nonce
-	if (!isset($_POST['nonce']) || !wp_verify_nonce($_POST['nonce'], 'kinoko_guardar_reporte_nonce')) {
+	if (!isset($_POST['nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['nonce'])), 'kinoko_guardar_reporte_nonce')) {
 		wp_send_json_error(['message' => 'Error de seguridad. Recargue la página e intente nuevamente.']);
 	}
 
 	// 2. Validar campos requeridos
-	$titulo       = !empty($_POST['reporte_titulo']) ? sanitize_text_field($_POST['reporte_titulo']) : '';
-	$operadora_id = !empty($_POST['operadora_id']) ? intval($_POST['operadora_id']) : 0;
-	$equipo_id    = !empty($_POST['equipo_id']) ? intval($_POST['equipo_id']) : 0;
+	$titulo       = !empty($_POST['reporte_titulo']) ? sanitize_text_field(wp_unslash($_POST['reporte_titulo'])) : '';
+	$operadora_id = !empty($_POST['operadora_id']) ? absint(wp_unslash($_POST['operadora_id'])) : 0;
+	$equipo_id    = !empty($_POST['equipo_id']) ? absint(wp_unslash($_POST['equipo_id'])) : 0;
 
 	if (empty($titulo) || !$operadora_id || !$equipo_id) {
 		wp_send_json_error(['message' => 'Por favor, complete los campos obligatorios (*).']);
@@ -37,11 +37,11 @@ function kinoko_procesar_guardar_reporte_ajax() {
 	update_post_meta($post_id, '_kinoko_equipo_id', $equipo_id);
 
 	if (!empty($_POST['ubicacion_id'])) {
-		update_post_meta($post_id, '_kinoko_ubicacion_id', intval($_POST['ubicacion_id']));
+		update_post_meta($post_id, '_kinoko_ubicacion_id', absint(wp_unslash($_POST['ubicacion_id'])));
 	}
 
 	if (!empty($_POST['reporte_descripcion'])) {
-		update_post_meta($post_id, '_kinoko_reporte_descripcion', sanitize_textarea_field($_POST['reporte_descripcion']));
+		update_post_meta($post_id, '_kinoko_reporte_descripcion', sanitize_textarea_field(wp_unslash($_POST['reporte_descripcion'])));
 	}
 
 	// 5. Asignar Taxonomías
@@ -54,7 +54,7 @@ function kinoko_procesar_guardar_reporte_ajax() {
 
 	foreach ($taxonomias_mapeo as $campo_post => $taxonomia_slug) {
 		if (!empty($_POST[$campo_post])) {
-			$term_id = intval($_POST[$campo_post]);
+			$term_id = absint(wp_unslash($_POST[$campo_post]));
 			wp_set_object_terms($post_id, [$term_id], $taxonomia_slug);
 		}
 	}
@@ -95,11 +95,11 @@ add_action('wp_ajax_nopriv_kinoko_guardar_reporte', 'kinoko_procesar_guardar_rep
  */
 function kinoko_obtener_equipos_por_operadora_ajax() {
 	// Verificar nonce de seguridad
-	if (!isset($_POST['nonce']) || !wp_verify_nonce($_POST['nonce'], 'kinoko_guardar_reporte_nonce')) {
+	if (!isset($_POST['nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['nonce'])), 'kinoko_guardar_reporte_nonce')) {
 		wp_send_json_error(['message' => 'Error de seguridad.']);
 	}
 
-	$operadora_id = !empty($_POST['operadora_id']) ? intval($_POST['operadora_id']) : 0;
+	$operadora_id = !empty($_POST['operadora_id']) ? absint(wp_unslash($_POST['operadora_id'])) : 0;
 
 	$args = [
 		'post_type'      => 'kinoko_equipos',

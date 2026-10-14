@@ -3,41 +3,53 @@
 defined('ABSPATH') || exit;
 
 /**
+ * Devuelve las opciones <option> de un CPT para usarlas en un <select>.
+ * Cada valor se escapa de forma explícita, según la norma de Escaping de WP.
+ *
+ * @param string $post_type Slug del CPT.
+ * @return void
+ */
+function kinoko_render_cpt_options($post_type) {
+	$posts = get_posts([
+		'post_type'      => $post_type,
+		'posts_per_page' => -1,
+		'post_status'    => 'publish',
+		'orderby'        => 'title',
+		'order'          => 'ASC',
+	]);
+
+	foreach ($posts as $p) {
+		echo '<option value="' . esc_attr($p->ID) . '">' . esc_html($p->post_title) . '</option>';
+	}
+}
+
+/**
+ * Devuelve las opciones <option> de una taxonomía para usarlas en un <select>.
+ * Cada valor se escapa de forma explícita.
+ *
+ * @param string $taxonomy Slug de la taxonomía.
+ * @return void
+ */
+function kinoko_render_taxonomy_options($taxonomy) {
+	$terms = get_terms([
+		'taxonomy'   => $taxonomy,
+		'hide_empty' => false,
+	]);
+
+	if (is_wp_error($terms) || empty($terms)) {
+		return;
+	}
+
+	foreach ($terms as $term) {
+		echo '<option value="' . esc_attr($term->term_id) . '">' . esc_html($term->name) . '</option>';
+	}
+}
+
+/**
  * Shortcode: [kinoko_formulario_reporte]
  */
 function kinoko_shortcode_formulario_reporte() {
 	//kinoko_form_reporte_enqueue_assets();
-
-	// Helper para obtener opciones de CPTs
-	$get_cpt_options = function($post_type) {
-		$posts = get_posts([
-			'post_type'      => $post_type,
-			'posts_per_page' => -1,
-			'post_status'    => 'publish',
-			'orderby'        => 'title',
-			'order'          => 'ASC',
-		]);
-		$options = '';
-		foreach ($posts as $p) {
-			$options .= sprintf('<option value="%d">%s</option>', esc_attr($p->ID), esc_html($p->post_title));
-		}
-		return $options;
-	};
-
-	// Helper para obtener opciones de Taxonomías
-	$get_taxonomy_options = function($taxonomy) {
-		$terms = get_terms([
-			'taxonomy'   => $taxonomy,
-			'hide_empty' => false,
-		]);
-		$options = '';
-		if (!is_wp_error($terms) && !empty($terms)) {
-			foreach ($terms as $term) {
-				$options .= sprintf('<option value="%d">%s</option>', esc_attr($term->term_id), esc_html($term->name));
-			}
-		}
-		return $options;
-	};
 
 	ob_start();
 	?>
@@ -63,7 +75,7 @@ function kinoko_shortcode_formulario_reporte() {
 					<label for="operadora_id">Operadora <span class="required">*</span></label>
 					<select id="operadora_id" name="operadora_id" required>
 						<option value="">-- Seleccionar --</option>
-						<?php echo $get_cpt_options('kinoko_operadoras'); ?>
+						<?php kinoko_render_cpt_options('kinoko_operadoras'); ?>
 					</select>
 				</div>
 
@@ -72,7 +84,7 @@ function kinoko_shortcode_formulario_reporte() {
 					<label for="equipo_id">Equipo <span class="required">*</span></label>
 					<select id="equipo_id" name="equipo_id" required>
 						<option value="">-- Seleccionar --</option>
-						<?php echo $get_cpt_options('kinoko_equipos'); ?>
+						<?php kinoko_render_cpt_options('kinoko_equipos'); ?>
 					</select>
 				</div>
 
@@ -81,7 +93,7 @@ function kinoko_shortcode_formulario_reporte() {
 					<label for="ubicacion_id">Ubicación</label>
 					<select id="ubicacion_id" name="ubicacion_id">
 						<option value="">-- Seleccionar --</option>
-						<?php echo $get_cpt_options('kinoko_ubicaciones'); ?>
+						<?php kinoko_render_cpt_options('kinoko_ubicaciones'); ?>
 					</select>
 				</div>
 
@@ -90,7 +102,7 @@ function kinoko_shortcode_formulario_reporte() {
 					<label for="tax_area">Área</label>
 					<select id="tax_area" name="tax_area">
 						<option value="">-- Seleccionar --</option>
-						<?php echo $get_taxonomy_options('kinoko_reportes_areas'); ?>
+						<?php kinoko_render_taxonomy_options('kinoko_reportes_areas'); ?>
 					</select>
 				</div>
 
@@ -99,7 +111,7 @@ function kinoko_shortcode_formulario_reporte() {
 					<label for="tax_pozo">Pozo</label>
 					<select id="tax_pozo" name="tax_pozo">
 						<option value="">-- Seleccionar --</option>
-						<?php echo $get_taxonomy_options('kinoko_reportes_pozos'); ?>
+						<?php kinoko_render_taxonomy_options('kinoko_reportes_pozos'); ?>
 					</select>
 				</div>
 
@@ -108,7 +120,7 @@ function kinoko_shortcode_formulario_reporte() {
 					<label for="tax_estado">Estado</label>
 					<select id="tax_estado" name="tax_estado">
 						<option value="">-- Seleccionar --</option>
-						<?php echo $get_taxonomy_options('kinoko_reportes_estados'); ?>
+						<?php kinoko_render_taxonomy_options('kinoko_reportes_estados'); ?>
 					</select>
 				</div>
 
@@ -117,7 +129,7 @@ function kinoko_shortcode_formulario_reporte() {
 					<label for="tax_servicio">Servicio</label>
 					<select id="tax_servicio" name="tax_servicio">
 						<option value="">-- Seleccionar --</option>
-						<?php echo $get_taxonomy_options('kinoko_reportes_servicios'); ?>
+						<?php kinoko_render_taxonomy_options('kinoko_reportes_servicios'); ?>
 					</select>
 				</div>
 

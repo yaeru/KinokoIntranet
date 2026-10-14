@@ -175,7 +175,7 @@ function kinoko_shortcode_tabla_reportes($atts) {
 						<td><?php echo esc_html($fila['servicio']); ?></td>
 						<td>
 							<a href="<?php echo esc_url($fila['permalink']); ?>" class="button button-small button-primary">
-								Ver Reporte
+								Ver
 							</a>
 						</td>
 					</tr>

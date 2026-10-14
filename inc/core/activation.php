@@ -7,12 +7,12 @@ function kinoko_activate() {
 
 	$kinoko_pages = [
 		[
-			'title'   => 'Nuevo Reporte de Equipo',
+			'title'   => 'Nuevo Reporte',
 			'slug'    => 'nuevo-reporte-de-equipo',
 			'content' => '[kinoko_formulario_reporte]'
 		],
 		[
-			'title'   => 'Reportes de Equipo',
+			'title'   => 'Reportes',
 			'slug'    => 'reportes-de-equipo',
 			'content' => '[kinoko_tabla_reportes]'
 		],

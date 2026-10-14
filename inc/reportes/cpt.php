@@ -5,15 +5,15 @@ defined('ABSPATH') || exit;
 function kinoko_register_cpt_reportes() {
 
 	/**
-	 * Reportes de Equipo
+	 * Reportes
 	 */
 	register_post_type('kinoko_reportes', [
 
 		'labels' => [
-			'name'               => 'Reportes de equipo',
-			'singular_name'      => 'Reporte de equipo',
-			'menu_name'          => 'Reportes de equipo',
-			'name_admin_bar'     => 'Reporte de equipo',
+			'name'               => 'Reportes',
+			'singular_name'      => 'Reporte',
+			'menu_name'          => 'Reportes',
+			'name_admin_bar'     => 'Reporte',
 			'add_new'            => 'Añadir nuevo',
 			'add_new_item'       => 'Añadir nuevo reporte',
 			'edit_item'          => 'Editar reporte',

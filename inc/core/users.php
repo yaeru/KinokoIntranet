@@ -32,6 +32,8 @@ function kinoko_user_ubicaciones_profile_fields($user) {
             </td>
         </tr>
     </table>
+
+    <?php wp_nonce_field('kinoko_user_ubicaciones_nonce', 'kinoko_user_ubicaciones_nonce'); ?>
     <?php
 }
 add_action('show_user_profile', 'kinoko_user_ubicaciones_profile_fields');
@@ -42,6 +44,11 @@ add_action('edit_user_profile', 'kinoko_user_ubicaciones_profile_fields');
  */
 function kinoko_save_user_ubicaciones_profile_fields($user_id) {
     if (!current_user_can('edit_user', $user_id)) {
+        return false;
+    }
+
+    // Verificar nonce de seguridad.
+    if (!isset($_POST['kinoko_user_ubicaciones_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['kinoko_user_ubicaciones_nonce'])), 'kinoko_user_ubicaciones_nonce')) {
         return false;
     }
 
