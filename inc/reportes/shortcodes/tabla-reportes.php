@@ -83,7 +83,7 @@ function kinoko_shortcode_tabla_reportes($atts) {
 	<div class="kinoko-reportes-wrapper">
 		
 		<!-- Panel de Filtros Superiores -->
-		<div class="kinoko-filtros-grid">
+		<div class="kinoko-filtros-grid kinoko-stat-card">
 			<div class="kinoko-filter-group">
 				<label>Operadora</label>
 				<select class="kinoko-filter-select" data-column="1">
@@ -146,6 +146,7 @@ function kinoko_shortcode_tabla_reportes($atts) {
 		</div>
 
 		<!-- Tabla Principal -->
+		<div class="kinoko-table-scroll">
 		<table id="kinoko-tabla-reportes-dt" class="display widefat striped" style="width:100%">
 			<thead>
 				<tr>
@@ -182,6 +183,7 @@ function kinoko_shortcode_tabla_reportes($atts) {
 				<?php endforeach; ?>
 			</tbody>
 		</table>
+		</div><!-- /.kinoko-table-scroll -->
 	</div>
 	<?php
 

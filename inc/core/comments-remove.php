@@ -1,4 +1,7 @@
 <?php
+
+defined('ABSPATH') || exit;
+
 /**
  * Completely disable and remove comments from WordPress site-wide.
  */

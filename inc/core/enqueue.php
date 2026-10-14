@@ -20,6 +20,10 @@ function kinoko_registrar_y_encolar_assets() {
 	wp_register_style('kinoko-datatables-css', $plugin_url . 'assets/css/datatables.min.css', [], '1.13.7');
 	wp_register_script('kinoko-datatables-js', $plugin_url . 'assets/js/datatables.min.js', ['jquery'], '1.13.7', true);
 
+	// Chart.js (local, para funcionar sin conexión)
+	wp_register_script('kinoko-chartjs', $plugin_url . 'assets/js/chart.umd.min.js', [], '4.4.1', true);
+	wp_register_script('kinoko-graficos-reportes-js', $plugin_url . 'assets/js/graficos-reportes.js', ['kinoko-chartjs'], $theme_version, true);
+
 	// Scripts de Vistas
 	wp_register_script('kinoko-tabla-reportes-js', $plugin_url . 'assets/js/tabla-reportes.js', ['jquery', 'kinoko-datatables-js'], $theme_version, true);
 	wp_register_script('kinoko-form-reporte-js', $plugin_url . 'assets/js/form-reporte.js', ['jquery'], $theme_version, true);
@@ -56,6 +60,12 @@ function kinoko_registrar_y_encolar_assets() {
 		if (has_shortcode($post->post_content, 'kinoko_formulario_reporte')) {
 			wp_enqueue_style('kinoko-core-css');
 			wp_enqueue_script('kinoko-form-reporte-js');
+		}
+
+		// Estadísticas de Reportes
+		if (has_shortcode($post->post_content, 'kinoko_estadisticas_reportes')) {
+			wp_enqueue_style('kinoko-core-css');
+			wp_enqueue_script('kinoko-graficos-reportes-js');
 		}
 	}
 }

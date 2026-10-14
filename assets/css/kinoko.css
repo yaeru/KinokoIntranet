@@ -86,10 +86,6 @@
 	grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
 	gap: 12px;
 	margin-bottom: 1.5rem;
-	background: var(--kinoko-bg-alt);
-	padding: 15px;
-	border-radius: var(--kinoko-border-radius-sm);
-	border: 1px solid var(--kinoko-border-color);
 }
 
 .kinoko-filter-group label {
@@ -233,4 +229,216 @@
 /* Buttons */
 .ast-single-post .entry-content .button {
 	text-decoration: none;
+}
+
+/* --------------------------------------------------------------------------
+   5. Vista: Estadísticas de Reportes (gráficos)
+   -------------------------------------------------------------------------- */
+.kinoko-stats-wrap {
+	margin: 1.5rem auto;
+}
+
+.kinoko-stats-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+	gap: 20px;
+	margin-bottom: 20px;
+}
+
+.kinoko-stat-card {
+	background: var(--kinoko-bg-main);
+	border: 1px solid var(--kinoko-border-color);
+	border-radius: var(--kinoko-border-radius);
+	padding: 20px;
+	box-shadow: var(--kinoko-shadow-sm);
+}
+
+.kinoko-stat-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin-bottom: 16px;
+}
+
+.kinoko-stat-head h3 {
+	margin: 0;
+	font-size: 1.05rem;
+	color: var(--kinoko-text-primary);
+}
+
+.kinoko-range-select {
+	padding: 4px 8px;
+	border: 1px solid var(--kinoko-border-color);
+	border-radius: var(--kinoko-border-radius-sm);
+	font-size: 13px;
+	background: var(--kinoko-bg-main);
+}
+
+.kinoko-chart-box {
+	position: relative;
+	height: 240px;
+}
+
+.kinoko-chart-box.kinoko-chart-lg {
+	height: 260px;
+}
+
+/* Leyenda con % y conteos */
+.kinoko-legend {
+	list-style: none;
+	margin: 16px 0 0;
+	padding: 0;
+}
+
+.kinoko-legend li {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 4px 0;
+	font-size: 13px;
+	color: var(--kinoko-text-body);
+}
+
+.kinoko-legend-dot {
+	flex: 0 0 12px;
+	width: 12px;
+	height: 12px;
+	border-radius: 3px;
+}
+
+.kinoko-legend-label {
+	flex: 1 1 auto;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.kinoko-legend-count {
+	font-weight: 600;
+	color: var(--kinoko-text-primary);
+}
+
+.kinoko-legend-pct {
+	min-width: 52px;
+	text-align: right;
+	color: var(--kinoko-text-muted);
+}
+
+.kinoko-legend-empty {
+	color: var(--kinoko-text-muted);
+	font-style: italic;
+}
+
+/* Tarjeta de evolución a lo ancho */
+.kinoko-evolucion {
+	margin-bottom: 20px;
+}
+
+/* --------------------------------------------------------------------------
+   6. Tabla de Reportes: scroll horizontal + controls DataTables
+   -------------------------------------------------------------------------- */
+/* Contenedor que permite scroll horizontal de la tabla en pantallas pequeñas */
+.kinoko-table-scroll {
+	overflow-x: auto;
+	-webkit-overflow-scrolling: touch;
+	border: 1px solid var(--kinoko-border-color);
+	border-radius: var(--kinoko-border-radius);
+	background: var(--kinoko-bg-main);
+}
+
+/* Controls superiores alineados: length a la izquierda, búsqueda a la derecha */
+.dataTables_wrapper .dataTables_length,
+.dataTables_wrapper .dataTables_filter,
+div#kinoko-tabla-reportes-dt_info,
+div#kinoko-tabla-reportes-dt_paginate {
+	padding: 15px 20px;
+	font-size: 14px;
+	color: var(--kinoko-text-muted);
+}
+
+.dataTables_wrapper .dataTables_length {
+	float: left;
+	text-align: left;
+}
+
+.dataTables_wrapper .dataTables_filter {
+	float: right;
+	text-align: right;
+}
+
+/* Selector "Registros por página" */
+.dataTables_wrapper .dataTables_length label {
+	margin: 0;
+}
+
+.dataTables_wrapper .dataTables_length select {
+	margin-top: 5px;
+	min-height: 34px;
+	border: 1px solid var(--kinoko-border-color);
+	border-radius: var(--kinoko-border-radius-sm);
+	background: var(--kinoko-bg-main);
+	color: var(--kinoko-text-body);
+	font-size: 14px;
+	cursor: pointer;
+}
+
+/* Caja de búsqueda */
+.dataTables_wrapper .dataTables_filter input {
+	min-height: 34px;
+	padding: 5px 12px;
+	/*margin-left: 8px;*/
+	margin-top: 5px;
+	border: 1px solid var(--kinoko-border-color);
+	border-radius: var(--kinoko-border-radius-sm);
+	background: var(--kinoko-bg-main);
+	color: var(--kinoko-text-body);
+	font-size: 14px;
+	box-sizing: border-box;
+}
+
+.dataTables_wrapper .dataTables_filter input:focus,
+.dataTables_wrapper .dataTables_length select:focus {
+	outline: none;
+	border-color: #4e79a7;
+	box-shadow: 0 0 0 2px rgba(78, 121, 167, 0.15);
+}
+
+/* Responsive: apilar controls en pantallas pequeñas */
+@media (max-width: 767px) {
+	.dataTables_wrapper .dataTables_length,
+	.dataTables_wrapper .dataTables_filter {
+		float: none;
+		width: 100%;
+		text-align: left;
+		padding: 8px 6px;
+	}
+
+	.dataTables_wrapper .dataTables_filter {
+		padding-top: 0;
+	}
+
+	.dataTables_wrapper .dataTables_filter label {
+		display: flex;
+		flex-direction: column;
+		align-items: stretch;
+	}
+
+	/* Etiqueta "Registros por página" en una línea, select debajo */
+	.dataTables_wrapper .dataTables_length label {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 6px;
+	}
+
+	.dataTables_wrapper .dataTables_length select {
+		margin: 0;
+	}
+
+	.dataTables_wrapper .dataTables_filter input {
+		width: 100%;
+		margin-left: 0;
+		margin-top: 6px;
+	}
 }
