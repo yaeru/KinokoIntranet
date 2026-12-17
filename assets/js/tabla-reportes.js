@@ -23,7 +23,7 @@ jQuery(document).ready(function($) {
 				"sPrevious": "Anterior"
 			}
 		},
-		"pageLength": 25,
+		"pageLength": 10,
 		"order": [[0, "desc"]], // Orden cronológico descendente por la columna de fecha
 		"columnDefs": [
     { "orderable": false, "targets": [8] } // Desactivar orden en columna Acciones

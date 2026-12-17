@@ -7,9 +7,6 @@ Intranet de gestión para operaciones de campo: reportes de equipos, catálogos 
 ![PHP](https://img.shields.io/badge/PHP-7.4%2B-777bb4)
 ![Licencia](https://img.shields.io/badge/licencia-GPL--2.0--or--later-green)
 
-> Este archivo es la portada del proyecto en GitHub y está pensado para quien lee, instala o mantiene el código.
-> El archivo `readme.txt` es el formato que consume el repositorio de plugins de WordPress.org (changelog, stable tag, FAQ). Los dos se mantienen por separado.
-
 ---
 
 ## ¿Qué hace?
@@ -40,14 +37,46 @@ Todas son jerárquicas, visibles en el admin (con columna en el listado), expues
 ### Funcionalidades
 
 - **Formulario front-end de reportes**, con subida de adjuntos (PDF, DOC, DOCX, ZIP, JPG, PNG) procesada por AJAX sin recargar la página.
+- **Formulario front-end de solicitudes de compra** (`[kinoko_formulario_solicitud]`) con tipo, prioridad, justificación y adjunto opcional. El estado se asigna solo en **Pendiente**: quien pide no puede darse por aprobado.
 - **Equipos filtrados por operadora**: al elegir operadora, el select de equipos se repuebla por AJAX, tanto en el formulario como en el editor del admin.
 - **Tabla de reportes** con filtros por columna (operadora, equipo, área, pozo, estado, servicio), búsqueda, paginación y orden — implementada con DataTables.
+- **Tabla de solicitudes de compra** (`[kinoko_tabla_solicitudes]`) con filtros por tipo, prioridad y estado, y etiquetas de color por prioridad y estado.
 - **Panel de estadísticas** con gráficos de torta por operadora, ubicación y servicio, más un gráfico de evolución temporal. Cada gráfico tiene su propio selector de rango (7 / 15 / 30 días / 1 año) y el filtrado se resuelve en el navegador: una sola consulta al servidor.
-- **Vista individual de reporte** con plantilla propia provista por el plugin (`templates/reportes/single-reporte.php`).
+- **Vistas individuales** con plantilla propia provista por el plugin, para reportes (`templates/reportes/single-reporte.php`) y para solicitudes (`templates/solicitudes/single-solicitud.php`), con la columna *Ver* en cada listado.
+- **Botones de alta sobre cada tabla** ("Nuevo reporte" / "Nueva solicitud"), visibles solo para quien puede cargar.
+- **Página de ingreso propia** (`[kinoko_login]`) para que los usuarios de campo no pasen por `wp-login.php`.
+- **Roles de campo**: un rol *Operador de campo* que carga desde el front-end y no entra al panel de WordPress.
 - **Ubicaciones por usuario**: en el perfil de cada usuario se pueden tildar ubicaciones asignadas (base para permisos por sitio).
-- **Páginas creadas al activar**: "Nuevo Reporte" y "Reportes", ya con los shortcodes cargados.
+- **Estilos integrados con Astra**: los componentes heredan la paleta del tema y, si Astra no está, usan los tokens propios del plugin.
+- **Páginas creadas al activar**: *Reportes*, *Nuevo Reporte*, *Solicitudes de compra*, *Nueva Solicitud de Compra*, *Estadísticas* e *Ingresar*, todas con sus shortcodes cargados.
 - **Comentarios desactivados** en todo el sitio (menú, soporte, admin bar y front-end).
 - **Funciona sin internet**: Chart.js y DataTables viajan dentro de `assets/`, así que el panel y la tabla andan en una intranet cerrada.
+
+---
+
+## Roles, permisos y acceso
+
+El plugin usa capacidades propias, así que no hace falta repartir permisos de administrador para que alguien cargue trabajo de campo.
+
+| Capacidad | Quién la tiene | Para qué |
+| --- | --- | --- |
+| `kinoko_crear_reportes` | administrator, editor, author, operador de campo | Renderizar y enviar el formulario de reportes |
+| `kinoko_crear_solicitudes` | administrator, editor, author, operador de campo | Renderizar y enviar el formulario de solicitudes |
+| `kinoko_acceder_admin` | administrator, editor, author | Entrar al panel de WordPress |
+
+El rol **Operador de campo** (`kinoko_operador`) queda con `read`, `upload_files` y las dos capacidades de carga: trabaja únicamente en el front-end.
+
+**Bloqueo del panel**: quien no tiene `kinoko_acceder_admin` es redirigido al inicio al pedir cualquier pantalla de `wp-admin`, y se le oculta la barra de administración. La redirección está enganchada en `admin_init` **y** en `admin_page_access_denied`, porque WordPress rechaza algunas pantallas (por ejemplo `edit.php`) antes de llegar a `admin_init` y sin ese segundo hook el usuario veía un 403 crudo. Quedan permitidas `admin-ajax.php`, `admin-post.php`, `async-upload.php` y `profile.php` (esta última para que pueda cambiar su contraseña).
+
+Filtros disponibles:
+
+| Filtro | Para qué |
+| --- | --- |
+| `kinoko_paginas_admin_permitidas` | Agregar o quitar rutas de `wp-admin` de la lista permitida |
+| `kinoko_redirect_sin_admin` | Cambiar el destino de quien es expulsado del panel |
+| `kinoko_max_adjunto_bytes` | Tamaño máximo de adjunto (por defecto 10 MB) |
+
+Entre los roles y la página de ingreso, el circuito de un operador es: entra por `[kinoko_login]` → el login lo manda al formulario → carga → ve su reporte en el listado. Nunca ve el panel de WordPress.
 
 ---
 
@@ -58,8 +87,28 @@ Todas son jerárquicas, visibles en el admin (con columna en el listado), expues
 | `[kinoko_formulario_reporte]` | Formulario para cargar un reporte con adjunto. | — |
 | `[kinoko_tabla_reportes]` | Tabla filtrable de reportes publicados. | `posts_per_page` (por defecto `-1`, todos) |
 | `[kinoko_estadisticas_reportes]` | Panel de gráficos con selector de rango por gráfico. | — |
+| `[kinoko_formulario_solicitud]` | Formulario para cargar una solicitud de compra. | — |
+| `[kinoko_tabla_solicitudes]` | Tabla filtrable de solicitudes, con etiquetas de color. | `posts_per_page` (por defecto `-1`, todos) |
+| `[kinoko_login]` | Página de ingreso propia del plugin. | — |
 
 Los assets (CSS y JS) se encolan solo en las vistas que realmente usan cada shortcode.
+
+---
+
+## Estilos y tokens
+
+`assets/css/kinoko.css` define una capa de tokens `--kinoko-*` que **hereda de Astra** cuando el tema activo es Astra (o un hijo suyo) y **cae a sus propios valores** cuando no lo es:
+
+```css
+--kinoko-primary:      var(--ast-global-color-0, #046bd2);
+--kinoko-bg-main:      var(--ast-global-color-4, #ffffff);
+--kinoko-text-primary: var(--ast-global-color-2, #2c3e50);
+--kinoko-border-color: var(--ast-global-color-7, #e2e8f0);
+```
+
+Los botones no llevan estilos propios por defecto: usan las clases estándar `button` / `button-primary`, que Astra ya viste con su paleta. Para cuando Astra no está, el plugin agrega la clase `kinoko-sin-astra` al `body` (filtro `body_class`, según `get_template()`) y un bloque CSS acotado a esa clase pinta botones y enlaces con los tokens de arriba. No hay `!important` ni peleas de especificidad.
+
+Los colores semánticos (prioridad alta / media / baja, éxito y error) quedan fijos a propósito: una prioridad alta tiene que verse roja aunque el acento del sitio sea de otro color.
 
 ---
 
@@ -68,6 +117,7 @@ Los assets (CSS y JS) se encolan solo en las vistas que realmente usan cada shor
 ```text
 kinoko/
 ├── kinoko.php                    # Cabecera del plugin, constantes, requires y hooks de activación/desactivación
+├── uninstall.php                 # Desinstalación: borra el rol, las capacidades y las options (conserva el contenido)
 ├── readme.txt                    # Formato WordPress.org (no es la portada de GitHub)
 ├── README.md                     # Este archivo
 │
@@ -75,8 +125,10 @@ kinoko/
 │   ├── core/
 │   │   ├── activation.php        # Crea las páginas con shortcodes al activar y guarda sus IDs
 │   │   ├── comments-remove.php   # Desactiva comentarios y trackbacks en todo el sitio
-│   │   ├── enqueue.php           # Registro central de CSS/JS y encolado condicional por shortcode / pantalla
-│   │   └── users.php             # Campo "Ubicaciones asignadas" en el perfil de usuario
+│   │   ├── enqueue.php           # Registro central de CSS/JS, encolado condicional y clase de body sin Astra
+│   │   ├── users.php             # Capacidades, rol de campo y "Ubicaciones asignadas" en el perfil
+│   │   ├── admin-access.php      # Expulsa del panel a quien no tiene kinoko_acceder_admin
+│   │   └── login.php             # [kinoko_login]: ingreso propio por admin-post.php
 │   │
 │   ├── reportes/
 │   │   ├── init.php              # Punto de entrada del módulo: incluye el resto
@@ -85,7 +137,7 @@ kinoko/
 │   │   ├── cpt-equipos.php       # CPT Equipos + metabox de operadora
 │   │   ├── taxonomies.php        # Estados, servicios, áreas y pozos
 │   │   ├── metabox.php           # Metabox del reporte (operadora, equipo, ubicación, descripción, adjunto) y guardado
-│   │   ├── ajax-handler.php      # AJAX: guardar reporte (priv/pub) y equipos por operadora
+│   │   ├── ajax-handler.php      # AJAX: guardar reporte y equipos por operadora (solo autenticados)
 │   │   ├── template-loader.php   # Carga la plantilla single desde el plugin
 │   │   └── shortcodes/
 │   │       ├── form-reporte.php      # [kinoko_formulario_reporte]
@@ -99,7 +151,12 @@ kinoko/
 │   └── solicitudes/
 │       ├── init.php
 │       ├── cpt.php               # CPT Solicitudes de compra
-│       └── taxonomies.php        # Estados, tipos y prioridades
+│       ├── taxonomies.php        # Estados, tipos y prioridades
+│       ├── ajax-handler.php      # AJAX: guardar solicitud desde el front-end
+│       ├── template-loader.php   # Carga la plantilla single desde el plugin
+│       └── shortcodes/
+│           ├── form-solicitud.php    # [kinoko_formulario_solicitud]
+│           └── tabla-solicitudes.php # [kinoko_tabla_solicitudes]
 │
 ├── admin/                        # Reservado para clases de admin/frontend (hoy sin uso)
 │
@@ -110,15 +167,19 @@ kinoko/
 │   │   └── datatables.min.css    # DataTables 1.13.7 (bundleado)
 │   └── js/
 │       ├── form-reporte.js       # Envío del formulario y equipos por operadora (front)
+│       ├── form-solicitud.js     # Envío del formulario de solicitudes (front)
 │       ├── tabla-reportes.js     # Inicialización de DataTables y filtros
+│       ├── tabla-solicitudes.js  # Inicialización de DataTables y filtros de solicitudes
 │       ├── graficos-reportes.js  # Construcción de los gráficos y filtrado por rango
 │       ├── kinoko-admin.js       # Media uploader y equipos por operadora en el admin
 │       ├── chart.umd.min.js      # Chart.js 4.4.1 (bundleado)
 │       └── datatables.min.js     # DataTables 1.13.7 (bundleado)
 │
 ├── templates/
-│   └── reportes/
-│       └── single-reporte.php    # Vista de un reporte: datos generales, clasificación, descripción y adjunto
+│   ├── reportes/
+│   │   └── single-reporte.php    # Vista de un reporte: datos generales, clasificación, descripción y adjunto
+│   └── solicitudes/
+│       └── single-solicitud.php  # Vista de una solicitud: prioridad, estado, solicitante, justificación y adjunto
 │
 └── .github/workflows/
     └── build-release.yml         # Al publicar un release, genera y adjunta kinoko.zip
@@ -133,6 +194,8 @@ kinoko/
 | `_kinoko_ubicacion_id` | post meta (reporte) | ID de la ubicación |
 | `_kinoko_reporte_descripcion` | post meta (reporte) | Descripción del trabajo |
 | `_kinoko_reporte_adjunto_id` | post meta (reporte) | ID del adjunto en la biblioteca de medios |
+| `_kinoko_solicitud_justificacion` | post meta (solicitud) | Justificación cargada desde el front-end |
+| `_kinoko_solicitud_adjunto_id` | post meta (solicitud) | ID del adjunto de la solicitud |
 | `_kinoko_user_ubicaciones` | user meta | Array de IDs de ubicaciones asignadas al usuario |
 | `kinoko_pagina_{slug}` | option | ID de las páginas creadas en la activación |
 
@@ -140,9 +203,12 @@ kinoko/
 
 | Acción | Ámbito | Nonce |
 | --- | --- | --- |
-| `kinoko_guardar_reporte` | Autenticado y público | `kinoko_guardar_reporte_nonce` |
-| `kinoko_obtener_equipos` | Autenticado y público | `kinoko_guardar_reporte_nonce` |
-| `kinoko_get_equipos_by_operadora` | Solo admin | `kinoko_ajax_equipos_nonce` |
+| `kinoko_guardar_reporte` | Solo usuarios con `kinoko_crear_reportes` | `kinoko_guardar_reporte_nonce` |
+| `kinoko_obtener_equipos` | Solo usuarios con `kinoko_crear_reportes` | `kinoko_equipos_por_operadora` |
+| `kinoko_guardar_solicitud` | Solo usuarios con `kinoko_crear_solicitudes` | `kinoko_guardar_solicitud_nonce` |
+| `kinoko_get_equipos_by_operadora` | Admin, con `edit_posts` | `kinoko_ajax_equipos_nonce` |
+
+No hay endpoints `wp_ajax_nopriv_`: no existe el alta anónima. Los adjuntos se validan (extensión y tamaño) **antes** de insertar el post, así no quedan registros a medio crear.
 
 ---
 
@@ -154,7 +220,8 @@ Desde un release:
 
 1. Descargar `kinoko.zip` desde la sección **Releases** del repositorio.
 2. Subirlo en *Plugins → Añadir nuevo → Subir plugin*, o descomprimirlo en `wp-content/plugins/`.
-3. Activar **Kinoko Intranet**. Se crean automáticamente las páginas *Nuevo Reporte* y *Reportes*.
+3. Activar **Kinoko Intranet**. Se crean automáticamente las páginas *Reportes*, *Nuevo Reporte*, *Solicitudes de compra*, *Nueva Solicitud de Compra*, *Estadísticas* e *Ingresar*.
+4. Crear el rol de campo con `wp user add-role <usuario> kinoko_operador` para quien vaya a cargar desde el front-end.
 
 Desde el código:
 
@@ -177,9 +244,14 @@ El workflow de GitHub Actions (`.github/workflows/build-release.yml`) se dispara
 ## Estado del proyecto
 
 - Reportes: CPT, formulario, tabla, gráficos y vista individual funcionando de punta a punta.
+- Solicitudes de compra: CPT, formulario, tabla con filtros y vista individual funcionando de punta a punta. El estado inicial es *Pendiente*.
 - Operadoras, equipos y ubicaciones: catálogos operativos.
-- Solicitudes de compra: CPT y taxonomías registrados; todavía sin formulario ni listado front-end.
-- Assets de admin: `kinoko-admin.css` está registrado pero su encolado está comentado.
+- Seguridad: capacidades propias, rol de campo sin acceso al panel, endpoints AJAX solo autenticados y adjuntos validados antes de insertar.
+
+Pendiente, sin impacto en el front-end:
+
+- El metabox de solicitudes está comentado en `inc/solicitudes/init.php`: la justificación y el adjunto se guardan pero todavía no se ven en el panel. El estado sí se puede cambiar desde la columna de taxonomía del listado.
+- `assets/css/kinoko-admin.css` está registrado pero su encolado está comentado.
 
 ---
 

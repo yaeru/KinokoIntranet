@@ -162,6 +162,10 @@ function kinoko_reportes_equipo_mb_html($post) {
 function kinoko_ajax_get_equipos_by_operadora() {
 	check_ajax_referer('kinoko_ajax_equipos_nonce', 'security');
 
+	if (!current_user_can('edit_posts')) {
+		wp_send_json_error('Sin permiso para consultar equipos.', 403);
+	}
+
 	$operadora_id = isset($_POST['operadora_id']) ? absint(wp_unslash($_POST['operadora_id'])) : 0;
 
 	if (!$operadora_id) {

@@ -3,29 +3,47 @@
    ========================================================================== */
 
 :root {
-	/* Palette */
-	--kinoko-bg-main: #ffffff;
-	--kinoko-bg-alt: #f9f9f9;
-	--kinoko-text-primary: #2c3e50;
-	--kinoko-text-body: #333333;
-	--kinoko-text-muted: #666666;
-	
-	/* Borders & Separators */
-	--kinoko-border-color: #e2e8f0;
-	--kinoko-border-light: #f0f0f0;
-	--kinoko-border-radius: 8px;
+	/* ------------------------------------------------------------------
+	   Tokens de Kinoko.
+
+	   Estrategia: cada token intenta heredar de Astra (--ast-global-color-*)
+	   y, si el tema activo no es Astra, cae al valor propio que figura como
+	   segundo argumento de var(). Así el plugin se ve integrado cuando Astra
+	   está (o un hijo suyo, como astra-child) y sigue siendo autónomo cuando
+	   no lo está.
+	   ------------------------------------------------------------------ */
+
+	/* Acento / llamadas a la acción */
+	--kinoko-primary:          var(--ast-global-color-0, #046bd2);
+	--kinoko-primary-hover:    var(--ast-global-color-1, #045cb4);
+	--kinoko-secondary:        var(--ast-global-color-1, #045cb4);
+	--kinoko-info:             #3858e9;
+
+	/* Superficies */
+	--kinoko-bg-main:          var(--ast-global-color-4, #ffffff);
+	--kinoko-bg-alt:           var(--ast-global-color-5, #f9f9f9);
+
+	/* Texto */
+	--kinoko-text-primary:     var(--ast-global-color-2, #2c3e50);
+	--kinoko-text-body:        var(--ast-global-color-3, #333333);
+	--kinoko-text-muted:       #64748b;
+
+	/* Bordes y radios */
+	--kinoko-border-color:     var(--ast-global-color-7, #e2e8f0);
+	--kinoko-border-light:     #f0f0f0;
+	--kinoko-border-radius:    8px;
 	--kinoko-border-radius-sm: 4px;
 
-	/* Status Colors */
-	--kinoko-danger: #d9534f;
-	--kinoko-success-bg: #d4edda;
-	--kinoko-success-text: #155724;
-	--kinoko-success-border: #c3e6cb;
-	--kinoko-error-bg: #f8d7da;
-	--kinoko-error-text: #721c24;
-	--kinoko-error-border: #f5c6cb;
+	/* Estados */
+	--kinoko-danger:           #d9534f;
+	--kinoko-success-bg:       #d4edda;
+	--kinoko-success-text:     #155724;
+	--kinoko-success-border:   #c3e6cb;
+	--kinoko-error-bg:         #f8d7da;
+	--kinoko-error-text:       #721c24;
+	--kinoko-error-border:     #f5c6cb;
 
-	/* Shadows */
+	/* Sombras */
 	--kinoko-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
 	--kinoko-shadow-md: 0 2px 4px rgba(0, 0, 0, 0.04);
 }
@@ -209,13 +227,17 @@
 }
 
 .kinoko-form-field input[type="text"],
+.kinoko-form-field input[type="email"],
+.kinoko-form-field input[type="password"],
 .kinoko-form-field select,
 .kinoko-form-field textarea {
 	width: 100%;
 	padding: 8px 12px;
-	border: 1px solid #ccc;
+	border: 1px solid var(--kinoko-border-color);
 	border-radius: var(--kinoko-border-radius-sm);
 	font-size: 14px;
+	color: var(--kinoko-text-body);
+	background-color: var(--kinoko-bg-main);
 	box-sizing: border-box;
 }
 
@@ -441,4 +463,200 @@ div#kinoko-tabla-reportes-dt_paginate {
 		margin-left: 0;
 		margin-top: 6px;
 	}
+}
+/* --------------------------------------------------------------------------
+   9. Vista: Tabla de Solicitudes de compra
+   -------------------------------------------------------------------------- */
+.kinoko-solicitudes-wrapper {
+	margin-bottom: 2rem;
+}
+
+.kinoko-badge {
+	display: inline-block;
+	padding: 3px 10px;
+	border-radius: 999px;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.5;
+	white-space: nowrap;
+	border: 1px solid transparent;
+}
+
+/* Prioridad */
+.kinoko-badge--alta {
+	background: #fdecea;
+	color: #a3261c;
+	border-color: #f5c6c0;
+}
+
+.kinoko-badge--media {
+	background: #fef6e7;
+	color: #8a5300;
+	border-color: #f5e0b8;
+}
+
+.kinoko-badge--baja {
+	background: #ecf7f0;
+	color: #1c6b3c;
+	border-color: #c6e5d2;
+}
+
+/* Estado */
+.kinoko-badge--pendiente {
+	background: #f0f0f1;
+	color: #50575e;
+	border-color: #dcdcde;
+}
+
+.kinoko-badge--proceso {
+	background: #fef6e7;
+	color: #8a5300;
+	border-color: #f5e0b8;
+}
+
+.kinoko-badge--camino {
+	background: #eaf2fb;
+	color: var(--kinoko-info);
+	border-color: #c6dcf3;
+}
+
+.kinoko-badge--completado {
+	background: #ecf7f0;
+	color: #1c6b3c;
+	border-color: #c6e5d2;
+}
+
+.kinoko-badge--neutro {
+	background: transparent;
+	color: var(--kinoko-text-muted);
+	border-color: var(--kinoko-border-color);
+}
+
+/* Columna de etiquetas: sin quiebre raro y alineada */
+.kinoko-col-badge {
+	white-space: nowrap;
+}
+
+.kinoko-sin-datos {
+	background: var(--kinoko-bg-alt);
+	border: 1px solid var(--kinoko-border-color);
+	border-left: 4px solid var(--kinoko-text-muted);
+	border-radius: var(--kinoko-border-radius-sm);
+	padding: 14px 16px;
+	color: var(--kinoko-text-muted);
+}
+
+/* --------------------------------------------------------------------------
+   10. Acceso: página de ingreso propia
+   -------------------------------------------------------------------------- */
+.kinoko-login {
+	max-width: 460px;
+	margin-left: auto;
+	margin-right: auto;
+}
+
+.kinoko-login-texto {
+	margin: 0 0 1rem;
+}
+
+.kinoko-login-ayuda {
+	margin: 1rem 0 0;
+	font-size: 14px;
+}
+
+.kinoko-login .kinoko-form-field input {
+	width: 100%;
+}
+
+/* Acción de alta sobre una tabla */
+.kinoko-tabla-acciones {
+	display: flex;
+	justify-content: flex-end;
+	margin-bottom: 1rem;
+}
+
+/* Los dos campos del ingreso, con el mismo aspecto (Astra estiliza los input
+   de texto con más especificidad que el campo de contraseña). */
+.kinoko-login .kinoko-form-field input[type="text"],
+.kinoko-login .kinoko-form-field input[type="password"],
+.kinoko-login .kinoko-form-field input[type="email"] {
+	width: 100%;
+	padding: 10px 12px;
+	font-size: 15px;
+	line-height: 1.4;
+	color: var(--kinoko-text-body);
+	background: var(--kinoko-bg-main);
+	border: 1px solid var(--kinoko-border-color);
+	border-radius: var(--kinoko-border-radius-sm);
+	box-shadow: var(--kinoko-shadow-sm);
+}
+
+/* --------------------------------------------------------------------------
+   11. Botones sin Astra
+   --------------------------------------------------------------------------
+   Con Astra activo nuestros botones llevan sus clases estándar (.button,
+   .button-primary), así que toma el color, el radio y los estados hover del
+   tema. Este bloque es el paracaídas para cuando Astra no está: usa los mismos
+   tokens de arriba, que en ese caso valen sus fallbacks.
+   -------------------------------------------------------------------------- */
+.kinoko-sin-astra .kinoko-form-container .button,
+.kinoko-sin-astra .kinoko-single-reporte-container .button,
+.kinoko-sin-astra .kinoko-tabla-acciones .button,
+.kinoko-sin-astra .kinoko-reportes-wrapper .button,
+.kinoko-sin-astra .kinoko-solicitudes-wrapper .button {
+	display: inline-block;
+	padding: 10px 18px;
+	border: 1px solid var(--kinoko-primary);
+	border-radius: var(--kinoko-border-radius-sm);
+	background-color: var(--kinoko-primary);
+	color: #ffffff;
+	font-size: 15px;
+	font-weight: 600;
+	line-height: 1.2;
+	text-align: center;
+	text-decoration: none;
+	cursor: pointer;
+	transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.kinoko-sin-astra .kinoko-form-container .button:hover,
+.kinoko-sin-astra .kinoko-single-reporte-container .button:hover,
+.kinoko-sin-astra .kinoko-tabla-acciones .button:hover,
+.kinoko-sin-astra .kinoko-reportes-wrapper .button:hover,
+.kinoko-sin-astra .kinoko-solicitudes-wrapper .button:hover {
+	background-color: var(--kinoko-primary-hover);
+	border-color: var(--kinoko-primary-hover);
+	color: #ffffff;
+}
+
+/* Botón secundario: "Volver", enlaces de acción */
+.kinoko-sin-astra .kinoko-single-reporte-container .button:not(.button-primary),
+.kinoko-sin-astra .kinoko-tabla-acciones .button:not(.button-primary) {
+	background-color: transparent;
+	color: var(--kinoko-primary);
+	border-color: var(--kinoko-border-color);
+}
+
+.kinoko-sin-astra .kinoko-single-reporte-container .button:not(.button-primary):hover,
+.kinoko-sin-astra .kinoko-tabla-acciones .button:not(.button-primary):hover {
+	background-color: var(--kinoko-bg-alt);
+	color: var(--kinoko-secondary);
+	border-color: var(--kinoko-primary);
+}
+
+/* Enlaces dentro de los componentes del plugin (sin Astra, que ya los viste) */
+.kinoko-sin-astra .kinoko-form-container a:not(.button),
+.kinoko-sin-astra .kinoko-single-reporte-container a:not(.button) {
+	color: var(--kinoko-primary);
+}
+
+.kinoko-sin-astra .kinoko-form-container a:not(.button):hover,
+.kinoko-sin-astra .kinoko-single-reporte-container a:not(.button):hover {
+	color: var(--kinoko-primary-hover);
+}
+
+/* Botones chicos de la columna Acciones */
+.kinoko-sin-astra .kinoko-table-scroll .button-small {
+	padding: 6px 12px;
+	font-size: 13px;
 }

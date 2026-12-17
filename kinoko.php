@@ -24,6 +24,8 @@ require_once KINOKO_PATH . 'inc/core/enqueue.php';
 require_once KINOKO_PATH . 'inc/core/activation.php';
 require_once KINOKO_PATH . 'inc/core/comments-remove.php';
 require_once KINOKO_PATH . 'inc/core/users.php';
+require_once KINOKO_PATH . 'inc/core/admin-access.php';
+require_once KINOKO_PATH . 'inc/core/login.php';
 
 register_activation_hook(__FILE__, 'kinoko_activate');
 

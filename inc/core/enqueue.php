@@ -26,13 +26,27 @@ function kinoko_registrar_y_encolar_assets() {
 
 	// Scripts de Vistas
 	wp_register_script('kinoko-tabla-reportes-js', $plugin_url . 'assets/js/tabla-reportes.js', ['jquery', 'kinoko-datatables-js'], $theme_version, true);
+	wp_register_script('kinoko-tabla-solicitudes-js', $plugin_url . 'assets/js/tabla-solicitudes.js', ['jquery', 'kinoko-datatables-js'], $theme_version, true);
 	wp_register_script('kinoko-form-reporte-js', $plugin_url . 'assets/js/form-reporte.js', ['jquery'], $theme_version, true);
+	wp_register_script('kinoko-form-solicitud-js', $plugin_url . 'assets/js/form-solicitud.js', ['jquery'], $theme_version, true);
 
-	// Localizar variables AJAX para el Formulario
-	wp_localize_script('kinoko-form-reporte-js', 'kinoko_form_obj', [
-		'ajax_url' => admin_url('admin-ajax.php'),
-		'nonce'    => wp_create_nonce('kinoko_guardar_reporte_nonce'),
-	]);
+	// Localizar variables AJAX para el Formulario.
+	// Nonces separados por endpoint y solo para quien puede cargar reportes.
+	if (function_exists('kinoko_usuario_puede_reportar') && kinoko_usuario_puede_reportar()) {
+		wp_localize_script('kinoko-form-reporte-js', 'kinoko_form_obj', [
+			'ajax_url'      => admin_url('admin-ajax.php'),
+			'nonce_reporte' => wp_create_nonce('kinoko_guardar_reporte_nonce'),
+			'nonce_equipos' => wp_create_nonce('kinoko_equipos_por_operadora'),
+		]);
+	}
+
+	// Nonce del formulario de solicitudes, solo para quien puede cargarlas.
+	if (function_exists('kinoko_usuario_puede_solicitar') && kinoko_usuario_puede_solicitar()) {
+		wp_localize_script('kinoko-form-solicitud-js', 'kinoko_solicitud_obj', [
+			'ajax_url'        => admin_url('admin-ajax.php'),
+			'nonce_solicitud' => wp_create_nonce('kinoko_guardar_solicitud_nonce'),
+		]);
+	}
 
 
 	// =========================================================================
@@ -40,8 +54,8 @@ function kinoko_registrar_y_encolar_assets() {
 	// =========================================================================
 	global $post;
 
-	// A) Vista Single: CPT 'kinoko_reportes'
-	if (is_singular('kinoko_reportes')) {
+	// A) Vistas single de los CPT del plugin
+	if (is_singular(['kinoko_reportes', 'kinoko_solicitudes'])) {
 		wp_enqueue_style('kinoko-core-css');
 	}
 
@@ -56,10 +70,29 @@ function kinoko_registrar_y_encolar_assets() {
 			wp_enqueue_script('kinoko-tabla-reportes-js');
 		}
 
+		// Tabla de Solicitudes de compra
+		if (has_shortcode($post->post_content, 'kinoko_tabla_solicitudes')) {
+			wp_enqueue_style('kinoko-datatables-css');
+			wp_enqueue_style('kinoko-core-css');
+			wp_enqueue_script('kinoko-datatables-js');
+			wp_enqueue_script('kinoko-tabla-solicitudes-js');
+		}
+
 		// Formulario de Reportes
 		if (has_shortcode($post->post_content, 'kinoko_formulario_reporte')) {
 			wp_enqueue_style('kinoko-core-css');
 			wp_enqueue_script('kinoko-form-reporte-js');
+		}
+
+		// Formulario de Solicitudes de compra
+		if (has_shortcode($post->post_content, 'kinoko_formulario_solicitud')) {
+			wp_enqueue_style('kinoko-core-css');
+			wp_enqueue_script('kinoko-form-solicitud-js');
+		}
+
+		// Página de ingreso propia del plugin
+		if (has_shortcode($post->post_content, 'kinoko_login')) {
+			wp_enqueue_style('kinoko-core-css');
 		}
 
 		// Estadísticas de Reportes
@@ -70,6 +103,27 @@ function kinoko_registrar_y_encolar_assets() {
 	}
 }
 add_action('wp_enqueue_scripts', 'kinoko_registrar_y_encolar_assets');
+
+/**
+ * Marca el body cuando el tema activo no es Astra.
+ *
+ * Las hojas del plugin heredan los colores de Astra con var(--ast-global-color-*)
+ * y, si Astra no está, caen a sus propios valores. Para los botones hace falta
+ * una marca en el body: con Astra mandan sus estilos sobre .button; sin Astra,
+ * la clase kinoko-sin-astra activa los estilos propios del plugin.
+ *
+ * @param array $classes
+ * @return array
+ */
+function kinoko_body_class_sin_astra($classes) {
+
+	if ('astra' !== get_template()) {
+		$classes[] = 'kinoko-sin-astra';
+	}
+
+	return $classes;
+}
+add_filter('body_class', 'kinoko_body_class_sin_astra');
 
 function kinoko_enqueue_admin_assets() {
 	$screen = get_current_screen();

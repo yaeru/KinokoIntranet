@@ -25,7 +25,7 @@ jQuery(document).ready(function($) {
 			type: 'POST',
 			data: {
 				action: 'kinoko_obtener_equipos',
-				nonce: kinoko_form_obj.nonce,
+				nonce: kinoko_form_obj.nonce_equipos,
 				operadora_id: operadoraId
 			},
 			success: function(res) {
@@ -53,7 +53,7 @@ jQuery(document).ready(function($) {
 
 		const formData = new FormData(this);
 		formData.append('action', 'kinoko_guardar_reporte');
-		formData.append('nonce', kinoko_form_obj.nonce);
+		formData.append('nonce', kinoko_form_obj.nonce_reporte);
 
 		$.ajax({
 			url: kinoko_form_obj.ajax_url,

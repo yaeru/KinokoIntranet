@@ -81,7 +81,16 @@ function kinoko_shortcode_tabla_reportes($atts) {
 	ob_start();
 	?>
 	<div class="kinoko-reportes-wrapper">
-		
+
+		<?php if (kinoko_usuario_puede_reportar()) : ?>
+			<?php $kinoko_pagina_nueva = get_page_by_path('nuevo-reporte-de-equipo'); ?>
+			<?php if ($kinoko_pagina_nueva) : ?>
+				<div class="kinoko-tabla-acciones">
+					<a class="button button-primary" href="<?php echo esc_url(get_permalink($kinoko_pagina_nueva)); ?>">Nuevo reporte</a>
+				</div>
+			<?php endif; ?>
+		<?php endif; ?>
+
 		<!-- Panel de Filtros Superiores -->
 		<div class="kinoko-filtros-grid kinoko-stat-card">
 			<div class="kinoko-filter-group">

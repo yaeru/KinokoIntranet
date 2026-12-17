@@ -51,6 +51,25 @@ function kinoko_render_taxonomy_options($taxonomy) {
 function kinoko_shortcode_formulario_reporte() {
 	//kinoko_form_reporte_enqueue_assets();
 
+	// Sin capacidad de carga no se renderiza el formulario: además de ser más claro
+	// para el usuario, evita imprimir nonces para visitantes que no pueden guardar.
+	if (!kinoko_usuario_puede_reportar()) {
+
+		$kinoko_mensaje = is_user_logged_in()
+			? 'Tu usuario no tiene permiso para cargar reportes. Pedile acceso a un administrador.'
+			: 'Iniciá sesión para cargar un reporte.';
+
+		$kinoko_salida = '<div class="kinoko-form-container"><div class="kinoko-form-alert alert-error">' . esc_html($kinoko_mensaje);
+
+		if (!is_user_logged_in()) {
+			$kinoko_salida .= ' <a href="' . esc_url(kinoko_url_login()) . '">Iniciar sesión</a>';
+		}
+
+		$kinoko_salida .= '</div>';
+
+		return $kinoko_salida . '</div>';
+	}
+
 	ob_start();
 	?>
 	<div class="kinoko-form-container">

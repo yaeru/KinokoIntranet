@@ -3,6 +3,37 @@
 defined('ABSPATH') || exit;
 
 /**
+ * Capacidad propia del plugin para cargar reportes.
+ */
+const KINOKO_CAP_REPORTES = 'kinoko_crear_reportes';
+
+/**
+ * Capacidad propia del plugin para cargar solicitudes de compra.
+ */
+const KINOKO_CAP_SOLICITUDES = 'kinoko_crear_solicitudes';
+
+/**
+ * ¿El usuario actual puede cargar reportes desde el front-end?
+ *
+ * Se usa tanto en el shortcode del formulario como en los handlers AJAX,
+ * para que el formulario y el endpoint no puedan divergir.
+ *
+ * @return bool
+ */
+function kinoko_usuario_puede_reportar() {
+    return is_user_logged_in() && current_user_can(KINOKO_CAP_REPORTES);
+}
+
+/**
+ * ¿El usuario actual puede cargar solicitudes de compra desde el front-end?
+ *
+ * @return bool
+ */
+function kinoko_usuario_puede_solicitar() {
+    return is_user_logged_in() && current_user_can(KINOKO_CAP_SOLICITUDES);
+}
+
+/**
  * Agregar selector de Ubicaciones en la edición de Perfil de Usuario
  */
 function kinoko_user_ubicaciones_profile_fields($user) {
